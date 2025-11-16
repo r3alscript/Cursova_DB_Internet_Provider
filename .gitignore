@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+staticfiles/
+*.pyc
+*.pyo
+.env
+.env.docker

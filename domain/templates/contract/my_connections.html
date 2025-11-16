@@ -1,0 +1,361 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Мої підключення</title>
+
+    <link rel="stylesheet" href="{% static 'main/css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'contract/css/connections.css' %}">
+    <link rel="icon" href="{% static 'main/media/logo.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+
+<canvas id="intro-net"></canvas>
+
+{% include 'shared/header.html' %}
+
+<section class="connections-page">
+    <div class="container">
+
+        {% if open_tickets %}
+        <h1 class="page-title">Мої тікети</h1>
+
+        <div class="tickets-list">
+            {% for ticket in open_tickets %}
+            <div class="ticket-banner">
+
+                <div class="ticket-left">
+                    <i class="fa-solid fa-hourglass-half" style="color:#ff4d00;font-size:18px;"></i>
+                    <div class="ticket-text">
+                        {{ ticket.topic }} <span class="ticket-status">(Обробляється)</span>
+                        <div class="ticket-contract">
+                            {{ ticket.contract.tariff.name }} —
+                            {{ ticket.contract.address|cut:", кв. —" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ticket-actions">
+                    <button class="ticket-edit"
+                        onclick="openEditTicketModal('{{ ticket.id }}', '{{ ticket.topic|escapejs }}', `{{ ticket.text|escapejs }}`)">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+
+                    <button class="ticket-close" onclick="openDeleteTicketModal('{{ ticket.id }}')">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if bad_contract %}
+        <div class="ticket-banner">
+            <div class="ticket-left">
+                <i class="fa-solid fa-hourglass-half" style="color:#ff4d00;font-size:18px;"></i>
+                <div class="ticket-text">
+                    Погане підключення (Обробляється):
+                    {{ bad_contract.tariff.name }} —
+                    {{ bad_contract.address|cut:", кв. —" }}
+                </div>
+            </div>
+
+            <div class="ticket-actions">
+                <button class="ticket-edit" onclick="openBadContractEdit('{{ bad_contract.id }}')">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <button class="ticket-close" onclick="openBadContractDelete('{{ bad_contract.id }}')">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        {% endif %}
+
+        <h1 class="page-title">Мої підключення</h1>
+
+        {% if active_contracts or paused_contracts %}
+        <div class="connections-list">
+
+            {% for c in active_contracts %}
+            <div class="connection-card">
+
+                <div class="connection-left">
+                    <h2 class="connection-tariff">
+                        {{ c.tariff.name }}
+                        <span class="status-active">(Активний)</span>
+                    </h2>
+
+                    <div class="connection-info">
+                        <span class="connection-address">
+                            {{ c.address|cut:", кв. —" }}
+                        </span>
+
+                        <span class="connection-paid">
+                            (сплачено до:
+                            {% if c.end_date %}
+                                {{ c.end_date }})
+                            {% else %}
+                                —
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="connection-actions">
+                    <button class="btn-outline" onclick="openTicketModal('{{ c.id }}')">Створити тікет</button>
+                </div>
+
+            </div>
+            {% endfor %}
+
+            {% for c in paused_contracts %}
+            <div class="connection-card">
+
+                <div class="connection-left">
+                    <h2 class="connection-tariff">
+                        {{ c.tariff.name }}
+                        <span class="status-paused">(Призупинено)</span>
+                    </h2>
+
+                    <div class="connection-info">
+                        <span class="connection-address">
+                            {{ c.address|cut:", кв. —" }}
+                        </span>
+
+                        <span class="connection-paid">
+                            Сплатіть, щоб підключення стало активним
+                        </span>
+                    </div>
+                </div>
+
+                <div class="connection-actions">
+                    <button class="btn-outline" onclick="openTicketModal('{{ c.id }}')">Створити тікет</button>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="add-connection-bottom">
+            <button class="btn-primary btn-with-icon" onclick="openContractModal()">
+                <span class="circle-icon"><i class="fa-solid fa-plus"></i></span>
+                Додати підключення
+            </button>
+        </div>
+
+        {% else %}
+        <div class="no-connections">
+            <p>У вас ще немає активних підключень.</p>
+
+            <button class="btn-primary btn-with-icon" onclick="openContractModal()">
+                <span class="circle-icon"><i class="fa-solid fa-plus"></i></span>
+                Створити підключення
+            </button>
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% include 'shared/footer.html' %}
+
+
+<div id="contractModal" class="modal-overlay">
+    <div class="modal-window modal-wide">
+
+        <h2>Створення підключення</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_contract">
+
+            <div class="modal-section">
+                <label class="modal-label2">Адреса</label>
+
+                <div class="modal-grid">
+                    <div>
+                        <label class="modal-label-small">Місто</label>
+                        <input type="text" name="city" class="modal-input" placeholder="Київ">
+                    </div>
+
+                    <div>
+                        <label class="modal-label-small">Вулиця</label>
+                        <input type="text" name="street" class="modal-input" placeholder="Хрещатик">
+                    </div>
+
+                    <div>
+                        <label class="modal-label-small">Дім</label>
+                        <input type="text" name="house" class="modal-input">
+                    </div>
+
+                    <div>
+                        <label class="modal-label-small">Квартира</label>
+                        <input type="text" name="apt" class="modal-input">
+                    </div>
+                </div>
+            </div>
+
+            {% if addresses %}
+            <div class="modal-section auto-grid">
+                <div>
+                    <label class="modal-label-small">Раніше додана адреса</label>
+                    <select name="address_id" class="modal-input">
+                        <option value="">Не обирати</option>
+                        {% for a in addresses %}
+                        <option value="{{ a.id }}">{{ a.city }}, {{ a.street }}, {{ a.house }} {{ a.apt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="modal-section auto-grid">
+
+                <div>
+                    <label class="modal-label-small">Тариф</label>
+                    <select name="tariff_id" id="tariffSelect" class="modal-input" required>
+                        <option value="" disabled selected>Оберіть тариф</option>
+                        {% for t in tariffs %}
+                            <option value="{{ t.id }}" {% if selected_tariff == t.id|stringformat:"s" %}selected{% endif %}>
+                                 {{ t.name }} — {{ t.price }} ₴/міс
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="modal-label-small">Обладнання (необов’язково)</label>
+                    <select name="equipment_id" class="modal-input">
+                        <option value="">Без обладнання</option>
+                        {% for e in equipment %}
+                        <option value="{{ e.id }}">{{ e.model }} — {{ e.serial }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="modal-label-small">Спосіб оплати</label>
+                    <select name="payment_method" class="modal-input" required>
+                        <option value="" disabled selected>Оберіть спосіб оплати</option>
+                        <option value="balance">З балансу</option>
+                        <option value="card">Карткою</option>
+                        <option value="cash">Готівкою</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="modal-label-small">Оплатити до</label>
+                    <select name="pay_until" class="modal-input" required>
+                        {% for p in pay_until_options %}
+                        <option value="{{ p.months }}">{{ p.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="modal-buttons">
+                <button type="button" class="btn-outline" onclick="closeContractModal()">Скасувати</button>
+                <button type="submit" class="btn-primary">Створити</button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<div id="ticketModal" class="modal-overlay">
+    <div class="modal-window">
+
+        <h2>Створення тікета</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_ticket">
+            <input type="hidden" name="contract_id" id="ticketContractId">
+
+            <label class="modal-label">Тема</label>
+            <input type="text" name="topic" class="modal-input" required>
+
+            <label class="modal-label">Опис</label>
+            <textarea name="text" class="modal-textarea" rows="4" required></textarea>
+
+            <div class="modal-buttons">
+                <button type="button" class="btn-outline" onclick="closeTicketModal()">Скасувати</button>
+                <button type="submit" class="btn-primary">Створити</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<div id="editTicketModal" class="modal-overlay">
+    <div class="modal-window">
+
+        <h2>Редагувати тікет</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit_ticket">
+            <input type="hidden" name="ticket_id" id="editTicketId">
+
+            <label class="modal-label">Тема</label>
+            <input type="text" name="topic" id="editTicketTopic" class="modal-input" required>
+
+            <label class="modal-label">Опис</label>
+            <textarea name="text" id="editTicketText" class="modal-textarea" rows="4" required></textarea>
+
+            <div class="modal-buttons">
+                <button type="button" class="btn-outline" onclick="closeEditTicketModal()">Скасувати</button>
+                <button type="submit" class="btn-primary">Зберегти</button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<div id="deleteTicketModal" class="modal-overlay">
+    <div class="modal-window">
+
+        <h2>Ви впевнені, що хочете видалити цей тікет?</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_ticket">
+            <input type="hidden" name="ticket_id" id="deleteTicketId">
+
+            <div class="modal-buttons">
+                <button type="button" class="btn-outline" onclick="closeDeleteTicketModal()">Скасувати</button>
+                <button type="submit" class="btn-primary btn-danger">Видалити</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script src="{% static 'main/js/net.js' %}"></script>
+<script src="{% static 'contract/js/connections.js' %}"></script>
+
+{% if selected_tariff %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        openContractModal();
+        const select = document.querySelector("select[name='tariff_id']");
+        if (select) {
+            select.value = "{{ selected_tariff }}";
+        }
+    });
+</script>
+{% endif %}
+
+</body>
+</html>

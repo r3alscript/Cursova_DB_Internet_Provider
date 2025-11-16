@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="{% static 'main/media/logo.png' %}">
+    <title>Реєстрація</title>
+    <link rel="stylesheet" href="{% static 'authorization/css/register.css' %}">
+</head>
+
+<body>
+<canvas id="intro-net"></canvas>
+
+<div class="form-container">
+    <img src="{% static 'main/media/logo.png' %}" alt="Logo">
+
+    <h1>Реєстрація</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>ПІБ:</label>
+        <input type="text" name="full_name">
+
+        <label>Email:</label>
+        <input type="email" name="email">
+
+        <label>Телефон:</label>
+        <input type="text" name="phone">
+
+        <label>Пароль:</label>
+        <input type="password" name="password">
+
+        <label>Підтвердження паролю:</label>
+        <input type="password" name="confirm_password">
+
+        <button type="submit">Зареєструватись</button>
+
+        <div class="bottom-text">
+            Вже маєте акаунт? <a href="/auth/login/">Увійти</a>
+        </div>
+    </form>
+</div>
+
+<script src="{% static 'main/js/net.js' %}"></script>
+</body>
+</html>

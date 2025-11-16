@@ -1,0 +1,143 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Мій кабінет</title>
+    <link rel="icon" href="{% static 'main/media/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'main/css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'cabinet/css/cabinet.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+<canvas id="intro-net"></canvas>
+
+{% include 'shared/header.html' %}
+
+<section class="account-page">
+    <div class="container">
+
+        <h1 class="page-title centered-title">Мій кабінет</h1>
+
+        <div class="profile-card">
+            <div class="profile-left">
+                <div class="avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div class="profile-info">
+
+                    <h2>{{ customer.full_name }}</h2>
+
+                    <p><i class="fa-solid fa-phone phone-icon"></i> {{ customer.phone }}</p>
+
+                    <p><i class="fa-solid fa-envelope email-icon"></i> {{ customer.user }}</p>
+
+                    {% if primary_contract %}
+                        <p class="address-label">
+                            <i class="fa-solid fa-location-dot address-icon"></i>
+                            Основна адреса:
+                            {% if primary_contract.address.apt == "—" %}
+                                {{ primary_contract.address.city }}, {{ primary_contract.address.street }} {{ primary_contract.address.house }}
+                            {% else %}
+                                {{ primary_contract.address }}
+                            {% endif %}
+                        </p>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <div class="profile-right">
+                <button class="edit-btn" id="openChangePassword">Змінити пароль</button>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h3 class="section-title centered-title">Історія оплат</h3>
+
+            <div class="history">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Період</th>
+                        <th>Сума</th>
+                        <th>Статус</th>
+                        <th>Оплачено</th>
+                        <th>Метод оплати</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% if invoices %}
+                        {% for invoice in invoices %}
+                        <tr>
+                            <td>{{ invoice.periodMonth }}/{{ invoice.periodYear }}</td>
+                            <td>{{ invoice.amount }} ₴</td>
+                            <td>
+                                {% if invoice.status == "paid" %}
+                                    <span class="paid">Оплачено</span>
+                                {% else %}
+                                    <span class="unpaid">Не оплачено</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if invoice.payments.all %}
+                                    {{ invoice.payments.first.paid_at|date:"d.m.Y" }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if invoice.payments.all %}
+                                    {{ invoice.payments.first.method }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="no-payments">Платежів поки немає</td>
+                    </tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div class="modal-bg" id="passwordModal">
+    <div class="modal-window">
+        <h2>Зміна паролю</h2>
+
+        <form method="POST" action="/auth/change-password/">
+            {% csrf_token %}
+            <label>Старий пароль</label>
+            <input type="password" name="old_password" required>
+
+            <label>Новий пароль</label>
+            <input type="password" name="new_password" required>
+
+            <label>Повторіть новий пароль</label>
+            <input type="password" name="new_password_confirm" required>
+
+            <button type="submit" class="save-btn">Змінити</button>
+        </form>
+
+        <button class="close-btn" id="closePasswordModal">Закрити</button>
+    </div>
+</div>
+
+{% include 'shared/footer.html' %}
+
+<script src="{% static 'main/js/net.js' %}"></script>
+<script src="{% static 'cabinet/js/cabinet.js' %}"></script>
+
+</body>
+</html>

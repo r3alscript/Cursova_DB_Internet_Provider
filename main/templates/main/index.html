@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Головна</title>
+    <link rel="icon" href="{% static 'main/media/logo.png' %}">
+    <link rel="stylesheet" href="{% static 'main/css/main.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+<body>
+<header class="navbar">
+    <div class="logo">
+        <img src="{% static 'main/media/logo.png' %}" alt="Логотип">
+        <span>ІнтернетПровайдер</span>
+    </div>
+    <nav class="nav-links">
+        <a href="{% url 'home' %}"><i class="fa-solid fa-house"></i> Головна</a>
+        <a href="{% url 'tariffs' %}"><i class="fa-solid fa-wifi"></i> Тарифи</a>
+        <a href="{% url 'my_connections' %}"><i class="fa-solid fa-network-wired"></i> Мої підключення</a>
+        <a href="{% url 'cabinet' %}"><i class="fa-solid fa-user-circle"></i> Мій кабінет</a>
+
+        {% if user.is_authenticated %}
+            <span class="balance">
+                <i class="fa-solid fa-coins"></i>
+                <span id="user-balance">{{ user.customer.balance }}₴</span>
+            </span>
+
+            <a href="{% url 'logout' %}" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </a>
+        {% endif %}
+    </nav>
+</header>
+
+<section class="intro">
+    <canvas id="intro-net"></canvas>
+    <div class="intro-content">
+        <div class="text-block">
+            <h1>Ваш стабільний інтернет<br><span>для дому та бізнесу</span></h1>
+            <p>Швидке, надійне та зручне підключення — без обмежень, з сучасним обладнанням і цілодобовою підтримкою.</p>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_connections' %}" class="cta-btn">
+                Підключитись зараз <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}?next={% url 'my_connections' %}" class="cta-btn">
+                Підключитись зараз <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        <div class="image-block">
+            <img src="{% static 'main/media/server.png' %}" alt="Server room">
+        </div>
+    </div>
+</section>
+
+<section class="advantages">
+    <h2>Наші переваги</h2>
+    <div class="cards">
+        <div class="card">
+            <i class="fa-solid fa-shield-halved icon"></i>
+            <h3>Надійність</h3>
+            <p>Постійне з’єднання навіть при пікових навантаженнях і негоді.</p>
+        </div>
+        <div class="card">
+            <i class="fa-solid fa-gauge-high icon"></i>
+            <h3>Висока швидкість</h3>
+            <p>До 1 Гбіт/с завдяки технологіям PON та FTTB.</p>
+        </div>
+        <div class="card">
+            <i class="fa-solid fa-headset icon"></i>
+            <h3>Підтримка 24/7</h3>
+            <p>Завжди поруч, щоб допомогти вам у будь-який момент.</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-container">
+        <p>© 2025 ІнтернетПровайдер. Усі права захищені.</p>
+    </div>
+</footer>
+
+<script src="{% static 'main/js/net.js' %}"></script>
+<script src="{% static 'main/js/balance.js' %}"></script>
+</body>
+</html>

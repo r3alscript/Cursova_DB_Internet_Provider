@@ -1,0 +1,51 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Тарифи</title>
+    <link rel="stylesheet" href="{% static 'tariffs/css/tariffs.css' %}">
+    <link rel="stylesheet" href="{% static 'main/css/main.css' %}">
+    <link rel="icon" href="{% static 'main/media/logo.png' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+</head>
+
+<body>
+<canvas id="intro-net"></canvas>
+
+{% include 'shared/header.html' %}
+
+<section class="tariffs-section">
+
+    <h1 class="tariffs-title">Обирайте оптимальний тариф для комфортного користування інтернетом! Ми пропонуємо швидкі та надійні підключення, що відповідають вашим потребам.</h1>
+
+    <h2 class="block-title">Тарифні плани для квартир</h2>
+    <div class="tariff-grid">
+        {% for t in apartment_tariffs %}
+            {% include "tariffs/tariff_card.html" with t=t %}
+        {% endfor %}
+    </div>
+
+    <h2 class="block-title">Тарифні плани для приватного сектору</h2>
+    <div class="tariff-grid">
+        {% for t in private_tariffs %}
+            {% include "tariffs/tariff_card.html" with t=t %}
+        {% endfor %}
+    </div>
+
+    <h2 class="block-title">Тарифні плани для бізнесу</h2>
+    <div class="tariff-grid">
+        {% for t in business_tariffs %}
+            {% include "tariffs/tariff_card.html" with t=t %}
+        {% endfor %}
+    </div>
+
+</section>
+
+{% include 'shared/footer.html' %}
+
+<script src="{% static 'main/js/net.js' %}"></script>
+
+</body>
+</html>

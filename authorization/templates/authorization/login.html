@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="{% static 'main/media/logo.png' %}">
+    <title>Вхід</title>
+    <link rel="stylesheet" href="{% static 'authorization/css/login.css' %}">
+</head>
+
+<body>
+<canvas id="intro-net"></canvas>
+
+<div class="form-container">
+    <img src="{% static 'main/media/logo.png' %}" alt="Logo">
+
+    <h1>Вхід</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <label>Email:</label>
+        <input type="email" name="email">
+
+        <label>Пароль:</label>
+        <input type="password" name="password">
+
+        <button type="submit">Увійти</button>
+
+        <div class="bottom-text">
+            Не маєте акаунта? <a href="/auth/register/">Зареєструватись</a>
+        </div>
+    </form>
+</div>
+
+<script src="{% static 'main/js/net.js' %}"></script>
+</body>
+</html>
