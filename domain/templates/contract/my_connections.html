@@ -235,7 +235,7 @@
                     <select name="equipment_id" class="modal-input">
                         <option value="">Без обладнання</option>
                         {% for e in equipment %}
-                        <option value="{{ e.id }}">{{ e.model }} — {{ e.serial }}</option>
+                        <option value="{{ e.id }}">{{ e.model }} ({{ e.type }}) — {{ e.serial }}</option>
                         {% endfor %}
                     </select>
                 </div>

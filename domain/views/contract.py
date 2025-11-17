@@ -10,6 +10,7 @@ from domain.models.tariff import Tariff
 from domain.models.address import Address
 from domain.models.invoice import Invoice
 from domain.models.payment import Payment
+from domain.models.equipment import Equipment
 from authorization.models import Customer
 
 
@@ -76,6 +77,12 @@ def my_connections(request):
             street = request.POST.get("street")
             house = request.POST.get("house")
             apt = request.POST.get("apt")
+            equipment_id = request.POST.get("equipment_id")
+            
+            if equipment_id:
+                eq = Equipment.objects.get(id=equipment_id)
+                eq.contract = contract
+                eq.save()
 
             if address_id:
                 address = Address.objects.get(id=address_id, customer=user)
@@ -148,4 +155,5 @@ def my_connections(request):
         "addresses": Address.objects.filter(customer=user),
         "pay_until_options": pay_until_options,
         "selected_tariff": selected_tariff,
+        "equipment": Equipment.objects.filter(contract__isnull=True, is_working=True),
     })
