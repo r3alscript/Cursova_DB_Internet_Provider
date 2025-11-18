@@ -21,6 +21,16 @@
 <section class="connections-page">
     <div class="container">
 
+        {% if messages %}
+        <div class="alerts">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         {% if open_tickets %}
         <h1 class="page-title">Мої тікети</h1>
 
@@ -129,13 +139,16 @@
                         </span>
 
                         <span class="connection-paid">
-                            Сплатіть, щоб підключення стало активним
+                            (Сплатіть, щоб підключення стало активним)
                         </span>
                     </div>
                 </div>
 
                 <div class="connection-actions">
-                    <button class="btn-outline" onclick="openTicketModal('{{ c.id }}')">Створити тікет</button>
+                    <form method="GET" action="{% url 'pay_for_contract' %}">
+                        <input type="hidden" name="contract_id" value="{{ c.id }}">
+                        <button class="btn-outline">Сплатити</button>
+                    </form>
                 </div>
 
             </div>

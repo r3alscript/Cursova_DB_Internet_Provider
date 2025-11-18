@@ -77,12 +77,6 @@ def my_connections(request):
             street = request.POST.get("street")
             house = request.POST.get("house")
             apt = request.POST.get("apt")
-            equipment_id = request.POST.get("equipment_id")
-            
-            if equipment_id:
-                eq = Equipment.objects.get(id=equipment_id)
-                eq.contract = contract
-                eq.save()
 
             if address_id:
                 address = Address.objects.get(id=address_id, customer=user)
@@ -113,6 +107,12 @@ def my_connections(request):
                 end_date=end_date,
                 status="active"
             )
+            
+            equipment_id = request.POST.get("equipment_id")
+            if equipment_id:
+                eq = Equipment.objects.get(id=equipment_id)
+                eq.contract = contract
+                eq.save()
 
             invoice = Invoice.objects.create(
                 contract=contract,
@@ -157,3 +157,51 @@ def my_connections(request):
         "selected_tariff": selected_tariff,
         "equipment": Equipment.objects.filter(contract__isnull=True, is_working=True),
     })
+    
+@login_required
+def pay_for_contract(request):
+    contract_id = request.GET.get("contract_id")
+
+    contract = get_object_or_404(
+        Contract,
+        id=contract_id,
+        customer=request.user
+    )
+
+    invoice = (
+        Invoice.objects
+        .filter(contract=contract, status="unpaid")
+        .order_by("-created_at")
+        .first()
+    )
+
+    if not invoice:
+        return redirect("my_connections")
+
+    customer = request.user.customer
+
+    if customer.balance < invoice.amount:
+        from django.contrib import messages
+        messages.error(request, "Недостатньо коштів на балансі для оплати.")
+        return redirect("my_connections")
+
+    customer.balance -= invoice.amount
+    customer.save()
+
+    Payment.objects.create(
+        invoice=invoice,
+        amount=invoice.amount,
+        method="balance"
+    )
+
+    invoice.status = "paid"
+    invoice.save()
+
+    contract.status = "active"
+    contract.save()
+
+    from django.contrib import messages
+    messages.success(request, "Оплата успішна! Підключення активовано.")
+
+    return redirect("my_connections")
+

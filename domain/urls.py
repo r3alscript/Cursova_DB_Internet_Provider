@@ -7,4 +7,5 @@ urlpatterns = [
     path('invoices/', invoices.invoices_view, name='invoices'),
     path('tickets/', tickets.tickets_view, name='tickets'),
     path('tariffs/', tariffs.tariffs_view, name='tariffs'),
+    path("pay/", contract.pay_for_contract, name="pay_for_contract"),
 ]
