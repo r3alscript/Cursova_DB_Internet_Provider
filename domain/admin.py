@@ -6,7 +6,8 @@ from domain.models.invoice import Invoice
 from domain.models.payment import Payment
 from domain.models.tariff import Tariff
 from domain.models.ticket import Ticket
-
+from django.urls import reverse
+from django.utils.html import format_html
 
 @admin.register(Address)
 class AddressAdmin(admin.ModelAdmin):
@@ -55,3 +56,13 @@ class TicketAdmin(admin.ModelAdmin):
     list_display = ("id", "customer", "contract", "topic", "status", "created_at")
     list_filter = ("status",)
     search_fields = ("topic", "customer__full_name", "contract__id")
+
+class CustomAdminSite(admin.AdminSite):
+    site_header = "Інтернет-провайдер — Адмін панель"
+
+    def each_context(self, request):
+        ctx = super().each_context(request)
+        ctx["analytics_url"] = reverse("admin_analytics")
+        return ctx
+
+admin_site = CustomAdminSite()

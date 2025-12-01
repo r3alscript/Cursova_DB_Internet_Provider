@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">Адмін панель Інтернет-провайдера</a></h1>
+{% endblock %}
+
+{% block nav-global %}
+<a href="{% url 'admin_analytics' %}" style="margin-right:20px;">
+    📊 Інфографіка
+</a>
+{% endblock %}
